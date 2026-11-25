@@ -28,6 +28,12 @@ services:
       # six secondes est coupe de force, et le site ne repond plus alors que
       # /health, servie par Caddy, repond toujours (§mission/pieges-symfony,
       # point 1).
+      # Le rechargement redemarre tout le moteur PHP dans le meme processus. Sans cette variable,
+      # intl.so est decharge puis recharge, libicui18n avec lui, alors que libicuuc (liee a libphp)
+      # reste et garde dans son cache global des pointeurs vers l'ancienne copie : la premiere
+      # requete qui formate un nombre provoque un segfault en tenant un verrou ICU, et FrankenPHP
+      # (PID 1) boucle au lieu de mourir — requetes sans reponse jusqu'a "restart php".
+      ZEND_DONT_UNLOAD_MODULES: "1"
       FRANKENPHP_WORKER_CONFIG: |-
         watch /app/src/**/*.php
         watch /app/templates/**/*.twig
