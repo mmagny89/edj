@@ -1,4 +1,5 @@
 # syntax=docker/dockerfile:1
+# check=skip=InvalidDefaultArgInFrom
 #
 # Stages: base, dev, prod_builder, prod, staging (nommage normatif, section 2
 # des conventions). Aucune valeur par defaut sur les ARG alimentes par
