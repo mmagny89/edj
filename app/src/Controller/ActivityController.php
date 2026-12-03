@@ -52,11 +52,15 @@ final class ActivityController extends AbstractController
     public function ics(Event $event, EventCalendarExporter $exporter): Response
     {
         $response = new Response($exporter->toIcs($event, $this->absoluteEventUrl($event)));
-        $response->headers->set('Content-Type', 'text/calendar; charset=utf-8');
+        // « inline » et non « attachment » : sur mobile, un telechargement s'ouvre
+        // comme du texte brut, alors qu'un affichage en ligne laisse le systeme
+        // proposer l'application Agenda (iOS) ou le gestionnaire d'agenda (Android).
+        $response->headers->set('Content-Type', 'text/calendar; charset=utf-8; method=PUBLISH');
         $response->headers->set(
             'Content-Disposition',
-            HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_ATTACHMENT, 'evenement-'.$event->getId().'.ics'),
+            HeaderUtils::makeDisposition(HeaderUtils::DISPOSITION_INLINE, 'evenement-'.$event->getId().'.ics'),
         );
+        $response->headers->set('X-Content-Type-Options', 'nosniff');
 
         return $response;
     }

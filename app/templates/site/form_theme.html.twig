@@ -6,6 +6,18 @@
     meme. -#}
 {% use 'form_div_layout.html.twig' %}
 
+{#- Erreurs : le CSS du bulletin cible « .form-error », que le rendu par defaut
+    n'emettait pas — les messages sortaient sans style, indiscernables du reste. -#}
+{%- block form_errors -%}
+    {%- if errors|length > 0 -%}
+        <ul class="form-error" data-form-error>
+            {%- for error in errors -%}
+                <li>{{ error.message }}</li>
+            {%- endfor -%}
+        </ul>
+    {%- endif -%}
+{%- endblock form_errors -%}
+
 {%- block checkbox_row -%}
     <div class="choice-row">
         {{- form_widget(form) -}}

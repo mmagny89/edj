@@ -65,6 +65,8 @@ final class EventPageTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertStringStartsWith('text/calendar', (string) $this->client->getResponse()->headers->get('Content-Type'));
         self::assertStringContainsString('BEGIN:VEVENT', (string) $this->client->getResponse()->getContent());
+        // Affiche en ligne : sur mobile, un telechargement s'ouvre en texte brut.
+        self::assertStringStartsWith('inline', (string) $this->client->getResponse()->headers->get('Content-Disposition'));
     }
 
     public function testThePageOffersToAddTheEventToACalendar(): void

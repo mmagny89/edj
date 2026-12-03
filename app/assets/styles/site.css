@@ -30,6 +30,8 @@
 
 html {
     scroll-behavior: smooth;
+    /* L'en-tete est collant : sans cela il masque le haut de chaque ancre. */
+    scroll-padding-top: 96px;
 }
 
 body {
