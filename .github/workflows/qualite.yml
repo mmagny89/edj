@@ -257,6 +257,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      # @symfony/ux-turbo et les autres paquets UX sont des « file:vendor/... » du package.json : sans
+      # `composer install` avant `npm ci`, Encore echoue sur « ux-turbo/package.json could not be found ».
+      - uses: ./.github/actions/php
+
       # Le conteneur de developpement monte app/ et lit public/build : le front se
       # compile avant, sur le runner, en mode developpement (le mode production
       # casse l'affichage tant que le cache n'est pas vide).
