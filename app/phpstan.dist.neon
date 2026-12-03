@@ -1,0 +1,25 @@
+includes:
+    - vendor/phpstan/phpstan-symfony/extension.neon
+    - vendor/phpstan/phpstan-doctrine/extension.neon
+parameters:
+    # Niveau de départ : le code existant doit passer. Le monter d'un cran à la fois (jusqu'à max)
+    # en corrigeant ce qu'il révèle, jamais en ajoutant des exceptions en masse.
+    level: 6
+    paths:
+        - src
+        - tests
+    excludePaths:
+        - tests/bootstrap.php
+    symfony:
+        containerXmlPath: var/cache/dev/App_KernelDevDebugContainer.xml
+    ignoreErrors:
+        # Limites de typage des API de test de Symfony, pas des défauts du code : `$form['champ']` (DomCrawler,
+        # ArrayAccess : FormField|array) et `getSent()`/`reset()` du transport Messenger en mémoire.
+        -
+            identifier: method.nonObject
+            message: '#Cannot call method \w+\(\) on array<array<Symfony\\Component\\DomCrawler\\Field\\FormField>#'
+            path: tests
+        -
+            identifier: method.notFound
+            message: '#Messenger\\Transport\\TransportInterface::(getSent|reset)\(\)#'
+            path: tests
