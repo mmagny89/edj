@@ -20,6 +20,10 @@ Toujours par la cle de service nue, jamais par le `container_name` :
   `lint:container`, `lint:twig templates`, `composer audit --locked`
 - Front : `cd app && npm run watch` — **depuis l'hote, jamais depuis le
   conteneur** (binaire natif lightningcss propre a la plateforme)
+- Raccourcis : `make help`. Tests cibles : `make test-only T=<fichier>` ou `F=<filtre>` ; parcours
+  d'interface (Playwright dans l'image officielle, aucun Node requis) : `make test-ui` (tous) ou
+  `outils/e2e.sh --smoke` ; avant de fusionner : `make avant-merge`. Le rouge de marque ne passe pas
+  le contraste AA (3,15) : `color-contrast` est exclu du smoke, voir `e2e/tests/smoke.spec.ts`.
 - Controles avant de rendre la main : `.claude/scripts/check-stack.sh` et
   `.claude/scripts/check-gouvernance.sh`
 
