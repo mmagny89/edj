@@ -205,6 +205,7 @@ final class MembershipApplicationController extends AbstractController
             $application->setSignatureName(trim($application->getFirstName().' '.$application->getLastName()));
 
             $this->members->attach($application);
+            $application->settleInitialStatus($this->adminId());
             $this->entityManager->persist($application);
             $this->entityManager->flush();
 
