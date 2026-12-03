@@ -54,6 +54,7 @@ final class AdminMenuTest extends WebTestCase
         $crawler = $this->logInAndOpen('admin@example.test', '/admin');
 
         foreach ($crawler->filter('nav[aria-label="Administration"] p[id^="menu-groupe-"]') as $title) {
+            \assert($title instanceof \DOMElement);
             $id = $title->getAttribute('id');
             self::assertCount(1, $crawler->filter(sprintf('nav ul[aria-labelledby="%s"]', $id)), sprintf('Le bloc « %s » doit etre une liste nommee.', trim($title->textContent)));
         }

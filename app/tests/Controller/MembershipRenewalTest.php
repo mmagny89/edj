@@ -279,7 +279,8 @@ final class MembershipRenewalTest extends WebTestCase
 
         $this->askForLink((string) $application->getMemberNumber());
 
-        $email = end($this->emails());
+        $emails = $this->emails();
+        $email = end($emails);
         self::assertStringContainsString('Renouveler', (string) $email->getSubject());
         self::assertStringContainsString('renouvellement', (string) $email->getTextBody());
     }
@@ -290,7 +291,8 @@ final class MembershipRenewalTest extends WebTestCase
 
         $this->askForLink((string) $application->getMemberNumber());
 
-        $email = end($this->emails());
+        $emails = $this->emails();
+        $email = end($emails);
         self::assertStringContainsString('Modifier', (string) $email->getSubject());
         self::assertStringContainsString('modification', (string) $email->getTextBody());
         self::assertStringNotContainsString('renouvellement', (string) $email->getTextBody());

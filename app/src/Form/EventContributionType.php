@@ -13,6 +13,8 @@ use Symfony\Component\Validator\Constraints\Blank;
 /**
  * « Je ramene… » : le petit formulaire public d'une nuit ou d'un week-end du
  * jeu. Un prenom et un objet ; pas de compte, pas d'adresse.
+ *
+ * @extends AbstractType<EventContribution>
  */
 final class EventContributionType extends AbstractType
 {

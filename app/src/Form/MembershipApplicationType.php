@@ -3,8 +3,8 @@
 namespace App\Form;
 
 use App\Entity\MembershipApplication;
-use App\Form\Guard\GuardType;
 use App\Enum\MembershipType;
+use App\Form\Guard\GuardType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
 use Symfony\Component\Form\Extension\Core\Type\DateType;
@@ -16,6 +16,9 @@ use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Component\Validator\Constraints\Blank;
 
+/**
+ * @extends AbstractType<MembershipApplication>
+ */
 final class MembershipApplicationType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void

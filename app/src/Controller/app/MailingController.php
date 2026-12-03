@@ -16,6 +16,7 @@ use App\Service\MembershipStatistics;
 use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\Form\Form;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -78,7 +79,7 @@ final class MailingController extends AbstractController
             return $this->render('app/mailing/new.html.twig', ['form' => $form, 'preview' => null], new Response('', $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
         }
 
-        $action = $form->getClickedButton()?->getName();
+        $action = $form instanceof Form ? $form->getClickedButton()?->getName() : null;
 
         if ('test' === $action) {
             return $this->sendTest($form, $draft);
@@ -103,6 +104,9 @@ final class MailingController extends AbstractController
         ]);
     }
 
+    /**
+     * @param FormInterface<MailingDraft> $form
+     */
     private function renderPreview(Request $request, FormInterface $form, MailingDraft $draft, MailingAudienceResult $audience, int $status = Response::HTTP_OK): Response
     {
         // Le jeton se fabrique ici et nulle part ailleurs : pas d'apercu, pas d'envoi.
@@ -126,6 +130,9 @@ final class MailingController extends AbstractController
         ], new Response('', $status));
     }
 
+    /**
+     * @param FormInterface<MailingDraft> $form
+     */
     private function sendTest(FormInterface $form, MailingDraft $draft): Response
     {
         $user = $this->getUser();
@@ -143,6 +150,9 @@ final class MailingController extends AbstractController
         return $this->render('app/mailing/new.html.twig', ['form' => $form, 'preview' => null]);
     }
 
+    /**
+     * @param FormInterface<MailingDraft> $form
+     */
     private function sendCampaign(Request $request, FormInterface $form, MailingDraft $draft, MailingAudienceResult $audience): Response
     {
         $session = $request->getSession();

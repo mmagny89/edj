@@ -26,6 +26,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  * valident ici, groupe « edit » : on ne rejoue ni la signature ni les
  * statuts, deja donnes au depot du bulletin. Le reglement n'est pas demande :
  * c'est le bureau qui encaisse.
+ *
+ * @extends AbstractType<MembershipApplication>
  */
 final class MemberEditType extends AbstractType
 {

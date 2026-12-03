@@ -124,11 +124,11 @@ class MembershipApplication
     private bool $imageRightsRefused = false;
 
     #[ORM\Column]
-    #[Assert\IsTrue(message: "Vous devez déclarer avoir lu et accepté les statuts.")]
+    #[Assert\IsTrue(message: 'Vous devez déclarer avoir lu et accepté les statuts.')]
     private bool $statutesAccepted = false;
 
     #[ORM\Column]
-    #[Assert\IsTrue(message: "Vous devez déclarer avoir lu et accepté le règlement intérieur.")]
+    #[Assert\IsTrue(message: 'Vous devez déclarer avoir lu et accepté le règlement intérieur.')]
     private bool $rulesAccepted = false;
 
     #[ORM\Column(length: 100, nullable: true)]

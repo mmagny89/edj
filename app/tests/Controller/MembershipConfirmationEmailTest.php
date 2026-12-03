@@ -94,7 +94,7 @@ final class MembershipConfirmationEmailTest extends WebTestCase
     private function confirmation(): Email
     {
         foreach ($this->sentEmails() as $message) {
-            if ('Envie de Jouer' === ($message->getFrom()[0]->getName() ?? null)) {
+            if ('Envie de Jouer' === $message->getFrom()[0]->getName()) {
                 return $message;
             }
         }

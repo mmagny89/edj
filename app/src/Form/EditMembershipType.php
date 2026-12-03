@@ -20,6 +20,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  * ni la date de la fiche (elle fixe la saison, donc la carte et le numero de
  * rang), ni la signature : une correction ne change pas l'acte d'adhesion, elle
  * en corrige la description.
+ *
+ * @extends AbstractType<MembershipApplication>
  */
 final class EditMembershipType extends AbstractType
 {
@@ -54,7 +56,7 @@ final class EditMembershipType extends AbstractType
             ->add('guardianFirstName', TextType::class, ['label' => 'Prénom du responsable légal', 'required' => false])
             ->add('guardianEmail', EmailType::class, ['label' => 'Adresse e-mail du responsable légal', 'required' => false])
             ->add('philibertConsent', CheckboxType::class, [
-                'label' => "Autorise la communication de son adresse e-mail à la boutique Philibert (programme de fidélité).",
+                'label' => 'Autorise la communication de son adresse e-mail à la boutique Philibert (programme de fidélité).',
                 'required' => false,
             ])
             ->add('imageRightsRefused', CheckboxType::class, [

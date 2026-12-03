@@ -52,7 +52,7 @@ final class FormGuardTest extends TestCase
         $now = new \DateTimeImmutable('2026-10-18 12:00:00');
         [$timestamp, $signature] = explode('.', $guard->issue($now));
 
-        $forged = ($timestamp - 600).'.'.$signature;
+        $forged = ((int) $timestamp - 600).'.'.$signature;
 
         self::assertStringContainsString('vérifié', (string) $guard->check($forged, $now->modify('+10 seconds')));
     }

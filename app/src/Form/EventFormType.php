@@ -22,6 +22,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  * Nomme EventFormType et non EventType : App\Enum\EventType porte deja ce
  * nom, et deux classes homonymes dans le meme fichier obligeraient a aliaser
  * l'une des deux a chaque usage.
+ *
+ * @extends AbstractType<Event>
  */
 final class EventFormType extends AbstractType
 {
@@ -75,7 +77,7 @@ final class EventFormType extends AbstractType
                 'label' => 'Description',
                 'required' => false,
                 'attr' => ['rows' => 3],
-                'help' => "Une phrase, affichée sous la date dans le calendrier. Laissée vide, la description habituelle du type choisi est reprise.",
+                'help' => 'Une phrase, affichée sous la date dans le calendrier. Laissée vide, la description habituelle du type choisi est reprise.',
             ])
             ->add('ludipassionPresent', ChoiceType::class, [
                 'label' => 'LudiPassion sera-t-il présent ?',

@@ -14,6 +14,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  * en plus l'adresse e-mail n'ajouterait aucune securite — le lien part de
  * toute facon a l'adresse du bulletin — et ferait echouer la demande de qui a
  * change d'adresse depuis.
+ *
+ * @extends AbstractType<array<string, mixed>>
  */
 final class MemberAccessRequestType extends AbstractType
 {

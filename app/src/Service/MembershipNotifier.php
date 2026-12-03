@@ -165,6 +165,9 @@ final class MembershipNotifier
         );
     }
 
+    /**
+     * @param array<string, mixed> $extra
+     */
     private function sendLink(MembershipApplication $application, string $url, string $template, string $subject, string $lifetime, array $extra = []): void
     {
         // Plafond propre a ce courriel, par destinataire. Celui des

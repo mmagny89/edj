@@ -222,7 +222,7 @@ final class MembershipAdminTest extends WebTestCase
         $this->client->submit($crawler->selectButton('Enregistrer la correction')->form(['edit_membership[phone]' => '06 11 22 33 44']));
 
         self::assertResponseStatusCodeSame(422);
-        self::assertSelectorTextContains('body', "adhérent principal");
+        self::assertSelectorTextContains('body', 'adhérent principal');
     }
 
     /**
@@ -617,6 +617,9 @@ final class MembershipAdminTest extends WebTestCase
         return $this->create($email ?? 'ancien-'.bin2hex(random_bytes(4)).'@example.test', validated: true, submittedAt: '-14 months');
     }
 
+    /**
+     * @param array<string, mixed> $overrides
+     */
     private function submitRenewal(MembershipApplication $application, array $overrides = []): void
     {
         $crawler = $this->client->request('GET', sprintf('/admin/adhesions/%d/renouveler', $application->getId()));

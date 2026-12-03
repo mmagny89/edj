@@ -23,6 +23,8 @@ use Symfony\Component\Validator\Constraints\IsTrue;
  * s'ajoutent : l'attestation que la fiche papier existe, signee et complete
  * (elle porte l'acceptation des statuts et du reglement), et le choix d'envoyer
  * ou non le courriel de confirmation.
+ *
+ * @extends AbstractType<MembershipApplication>
  */
 final class PaperMembershipType extends AbstractType
 {
@@ -65,7 +67,7 @@ final class PaperMembershipType extends AbstractType
                 'help' => 'Pour une adhésion famille : la personne qui porte la cotisation.',
             ])
             ->add('philibertConsent', CheckboxType::class, [
-                'label' => "Autorise la communication de son adresse e-mail à la boutique Philibert (programme de fidélité).",
+                'label' => 'Autorise la communication de son adresse e-mail à la boutique Philibert (programme de fidélité).',
                 'required' => false,
             ])
             ->add('imageRightsRefused', CheckboxType::class, [

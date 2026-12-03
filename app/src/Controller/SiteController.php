@@ -151,7 +151,7 @@ final class SiteController extends AbstractController
                     'url' => $this->eventUrl($event),
                     'ics' => $this->generateUrl('site_event_ics', ['id' => $event->getId()]),
                     'date' => $day->format('Y-m-d'),
-                    'type' => $event->getType()?->value ?? 'special',
+                    'type' => $event->getType()->value ?? 'special',
                     'title' => (string) $event->getTitle(),
                     'time' => (string) $event->getTimeLabel(),
                     // Description et lieu voyagent separement : les coller

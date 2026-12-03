@@ -10,6 +10,8 @@ use Symfony\Component\Validator\Constraints as Assert;
 /**
  * Demande de reinitialisation du mot de passe : l'adresse e-mail du compte, et
  * rien d'autre. Le formulaire ne dit jamais si l'adresse correspond a un compte.
+ *
+ * @extends AbstractType<array<string, mixed>>
  */
 final class ResetPasswordRequestType extends AbstractType
 {

@@ -2,7 +2,6 @@
 
 namespace App\Service;
 
-use App\Entity\EventAttendance;
 use App\Entity\MembershipApplication;
 use App\Enum\MembershipType;
 use App\Enum\PaymentMethod;

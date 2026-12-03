@@ -79,5 +79,4 @@ final class MembershipCardRenderer
     {
         return sprintf('carte-adherent-%s.pdf', $application->getMemberNumber() ?? 'edj');
     }
-
 }

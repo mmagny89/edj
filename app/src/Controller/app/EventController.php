@@ -62,7 +62,7 @@ final class EventController extends AbstractController
             $result = $generator->generate($generation);
 
             if (0 === $result['created'] && 0 === $result['skipped']) {
-                $this->addFlash('error', "Aucune date à créer sur cette période : vérifiez les bornes.");
+                $this->addFlash('error', 'Aucune date à créer sur cette période : vérifiez les bornes.');
             } else {
                 $this->addFlash('success', $this->generationMessage($result));
             }
@@ -147,7 +147,7 @@ final class EventController extends AbstractController
     public function delete(Request $request, Event $event): Response
     {
         if (!$this->isCsrfTokenValid('delete_event_'.$event->getId(), (string) $request->request->get('_token'))) {
-            $this->addFlash('error', "La suppression a été refusée : jeton invalide. Réessayez depuis la liste.");
+            $this->addFlash('error', 'La suppression a été refusée : jeton invalide. Réessayez depuis la liste.');
 
             return $this->redirectToRoute('app_events');
         }

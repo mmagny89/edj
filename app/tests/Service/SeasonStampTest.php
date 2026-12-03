@@ -67,8 +67,8 @@ final class SeasonStampTest extends KernelTestCase
 
             self::assertSame($year, $seasons[0]['year']);
             self::assertTrue($seasons[0]['valid']);
-            self::assertSame(StampSymbol::Heart, $seasons[0]['stamp']?->getSymbol());
-            self::assertSame(StampColor::Orange, $seasons[0]['stamp']?->getColor());
+            self::assertSame(StampSymbol::Heart, $seasons[0]['stamp']->getSymbol());
+            self::assertSame(StampColor::Orange, $seasons[0]['stamp']->getColor());
         } finally {
             $manager->createQuery('DELETE FROM '.SeasonStamp::class.' s WHERE s.year = :y')
                 ->setParameter('y', $year)

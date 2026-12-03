@@ -6,6 +6,7 @@ use App\Entity\User;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\EventDispatcher\Attribute\AsEventListener;
 use Symfony\Component\HttpFoundation\RedirectResponse;
+use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 use Symfony\Component\HttpKernel\Event\RequestEvent;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
@@ -43,7 +44,10 @@ final class MustChangePasswordSubscriber
         }
 
         if ($request->hasSession()) {
-            $request->getSession()->getFlashBag()->add('error', 'Vous utilisez un mot de passe provisoire : choisissez le vôtre pour continuer.');
+            $session = $request->getSession();
+            if ($session instanceof FlashBagAwareSessionInterface) {
+                $session->getFlashBag()->add('error', 'Vous utilisez un mot de passe provisoire : choisissez le vôtre pour continuer.');
+            }
         }
 
         $event->setResponse(new RedirectResponse($this->urlGenerator->generate('app_account')));

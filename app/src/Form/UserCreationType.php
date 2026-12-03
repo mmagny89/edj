@@ -14,6 +14,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  * Creation d'un compte d'administration : une adresse et un role. Le mot de
  * passe n'est pas saisi — il est genere, communique une seule fois, et change
  * par la personne a sa premiere connexion.
+ *
+ * @extends AbstractType<array<string, mixed>>
  */
 final class UserCreationType extends AbstractType
 {

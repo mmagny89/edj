@@ -12,6 +12,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  * Le fichier a importer, et le sens de sa colonne IMAGE.
  *
  * Aucune reponse n'est preselectionnee pour la colonne des photos : voir ImportOptions.
+ *
+ * @extends AbstractType<array<string, mixed>>
  */
 final class ImportUploadType extends AbstractType
 {

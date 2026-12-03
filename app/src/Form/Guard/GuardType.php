@@ -14,6 +14,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  * Champ cache portant le jeton de FormGuard : emis a l'affichage, verifie a
  * l'envoi. L'erreur remonte au formulaire (error_bubbling), qui l'affiche avec
  * les autres erreurs non rattachees a un champ.
+ *
+ * @extends AbstractType<array<string, mixed>>
  */
 final class GuardType extends AbstractType
 {

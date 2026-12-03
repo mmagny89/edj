@@ -9,8 +9,8 @@ namespace App\Tests\Import;
 final class XlsxFixture
 {
     /**
-     * @param list<array<int, string|int|float|null>> $rows        ligne => colonne => valeur ; une chaine devient un texte partage
-     * @param array<string, string>                   $overrides   contenu a remplacer, par nom de fichier de l'archive
+     * @param list<array<int, string|int|float|null>> $rows      ligne => colonne => valeur ; une chaine devient un texte partage
+     * @param array<string, string|null>              $overrides contenu a remplacer (null : fichier retire), par nom de fichier de l'archive
      */
     public static function build(array $rows, array $overrides = [], ?string $path = null): string
     {

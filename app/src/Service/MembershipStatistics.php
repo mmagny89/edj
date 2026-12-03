@@ -29,7 +29,6 @@ final class MembershipStatistics implements ResetInterface
      */
     public function __construct(
         private readonly MembershipApplicationRepository $applications,
-        private readonly MembershipSeasons $seasons,
         #[Autowire('%app.territory.joigny%')]
         private readonly string $joigny,
         #[Autowire('%app.territory.intercommunality%')]
@@ -51,7 +50,9 @@ final class MembershipStatistics implements ResetInterface
      *     imageRightsRefused: int,
      *     philibertConsent: int,
      *     geography: array{joigny: int, intercommunality: int, outside: int, unknown: int},
-     *     byType: array<string, int>
+     *     byType: array<string, int>,
+     *     ageBands: array<string, int>,
+     *     payments: array{cheque: int, especes: int, virement: int, gratuit: int}
      * }
      */
     public function forSeason(int $season): array
@@ -92,7 +93,7 @@ final class MembershipStatistics implements ResetInterface
 
             // « Gratuit » : rien n'a ete encaisse parce que rien n'etait du — un
             // enfant de moins de huit ans, ou la formule consommateur.
-            ++$payments[$application->getPaymentMethod()?->value ?? 'gratuit'];
+            ++$payments[$application->getPaymentMethod()->value ?? 'gratuit'];
         }
 
         return [

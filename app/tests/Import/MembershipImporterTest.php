@@ -114,7 +114,7 @@ final class MembershipImporterTest extends KernelTestCase
      */
     private function file(array $rows, bool $withHeader = true): string
     {
-        $all = $withHeader ? [array_values(self::HEADER) === [] ? [] : array_combine(array_keys(self::HEADER), array_map(static fn ($t) => '' === $t ? null : $t, self::HEADER)), ...$rows] : $rows;
+        $all = $withHeader ? [array_combine(array_keys(self::HEADER), array_map(static fn ($t) => '' === $t ? null : $t, self::HEADER)), ...$rows] : $rows;
 
         return $this->files[] = XlsxFixture::build($all);
     }
@@ -197,7 +197,7 @@ final class MembershipImporterTest extends KernelTestCase
         yield '1 = accord, valeur 0' => [false, 0, true];
     }
 
-    #[\PHPUnit\Framework\Attributes\DataProvider('imageMeanings')]
+    #[DataProvider('imageMeanings')]
     public function testTheImageColumnFollowsTheChosenMeaning(bool $oneMeansRefusal, int $value, bool $expectedRefused): void
     {
         $report = $this->importer->analyze($this->file([$this->row(['IMAGE' => $value])]), $this->options($oneMeansRefusal));
@@ -294,7 +294,7 @@ final class MembershipImporterTest extends KernelTestCase
     /**
      * @param array<string, string|int|float|null> $values
      */
-    #[\PHPUnit\Framework\Attributes\DataProvider('blocking')]
+    #[DataProvider('blocking')]
     public function testAnUnusableRowIsAnErrorWithItsLineNumber(array $values, string $expected): void
     {
         $report = $this->importer->analyze($this->file([$this->row($values)]), $this->options());
@@ -513,7 +513,7 @@ final class MembershipImporterTest extends KernelTestCase
         yield 'virement' => ['VIREMENT', PaymentMethod::Transfer];
     }
 
-    #[\PHPUnit\Framework\Attributes\DataProvider('payments')]
+    #[DataProvider('payments')]
     public function testPaymentLabelsAreRecognised(string $label, PaymentMethod $expected): void
     {
         $report = $this->importer->analyze($this->file([$this->row(['PAIEMENT' => $label])]), $this->options());

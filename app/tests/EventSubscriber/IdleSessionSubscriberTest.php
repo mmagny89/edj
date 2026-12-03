@@ -19,7 +19,7 @@ use Symfony\Component\HttpKernel\HttpKernelInterface;
  */
 final class IdleSessionSubscriberTest extends TestCase
 {
-    private function event(?\Symfony\Component\HttpFoundation\Session\SessionInterface $session, bool $hasCookie = true, int $type = HttpKernelInterface::MAIN_REQUEST): RequestEvent
+    private function event(?SessionInterface $session, bool $hasCookie = true, int $type = HttpKernelInterface::MAIN_REQUEST): RequestEvent
     {
         $request = new Request();
         if (null !== $session) {

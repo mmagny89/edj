@@ -22,6 +22,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  * (apercu), se l'envoyer (essai), puis l'envoyer. « send » existe toujours dans
  * le formulaire mais n'est montre qu'apres un apercu : c'est l'apercu qui fournit
  * le nombre attendu (`expected`) et le jeton a usage unique (`nonce`).
+ *
+ * @extends AbstractType<MailingDraft>
  */
 final class MailingType extends AbstractType
 {

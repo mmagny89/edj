@@ -19,6 +19,8 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
  * reglement. Les regles de fond (un mineur ne prend pas l'individuelle, un adherent
  * famille ne se designe pas lui-meme) sont celles du bulletin : elles se verifient
  * sur l'entite, pas ici.
+ *
+ * @extends AbstractType<MembershipApplication>
  */
 final class UpgradeMembershipType extends AbstractType
 {

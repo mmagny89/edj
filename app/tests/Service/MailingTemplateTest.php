@@ -51,7 +51,7 @@ final class MailingTemplateTest extends TestCase
      */
     public function testTwigSyntaxIsNeverExecuted(): void
     {
-        $text = MailingTemplate::render("{{ 7*7 }} {% if true %}x{% endif %} {{ _self }}", MailingTemplate::sampleValues(2027));
+        $text = MailingTemplate::render('{{ 7*7 }} {% if true %}x{% endif %} {{ _self }}', MailingTemplate::sampleValues(2027));
 
         self::assertStringContainsString('{{ 7*7 }}', $text);
         self::assertStringNotContainsString('49', $text);

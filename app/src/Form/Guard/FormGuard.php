@@ -34,7 +34,7 @@ final class FormGuard
 
     public function issue(?\DateTimeImmutable $now = null): string
     {
-        $timestamp = (string) (($now ?? new \DateTimeImmutable())->getTimestamp());
+        $timestamp = (string) ($now ?? new \DateTimeImmutable())->getTimestamp();
 
         return $timestamp.'.'.$this->signature($timestamp);
     }

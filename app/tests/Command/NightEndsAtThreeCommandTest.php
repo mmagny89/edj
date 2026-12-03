@@ -35,6 +35,9 @@ final class NightEndsAtThreeCommandTest extends KernelTestCase
         return (int) $event->getId();
     }
 
+    /**
+     * @param array<string, mixed> $options
+     */
     private function applyCommand(array $options = []): void
     {
         $tester = new CommandTester((new Application(self::$kernel))->find('app:events:nuit-fin-3h'));

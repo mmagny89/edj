@@ -77,6 +77,7 @@ final class UserAdminController extends AbstractController
                 $this->entityManager->flush();
 
                 $this->audit('Compte cree.', $user, ['role' => $role]);
+                // @phpstan-ignore arguments.count (le second argument existe dans l'implementation, pas dans l'interface du bundle)
                 $token = $this->resetPasswordHelper->generateResetToken($user, self::WELCOME_LINK_LIFETIME);
                 $this->welcome->send($user, $token);
                 $this->addFlash('success', sprintf('Compte créé. Un courriel part à %s avec un lien pour choisir son mot de passe (valable 48 heures).', $email));
@@ -159,6 +160,7 @@ final class UserAdminController extends AbstractController
         $this->entityManager->flush();
 
         $this->audit('Mot de passe reinitialise.', $user);
+        // @phpstan-ignore arguments.count (le second argument existe dans l'implementation, pas dans l'interface du bundle)
         $token = $this->resetPasswordHelper->generateResetToken($user, self::WELCOME_LINK_LIFETIME);
         $this->welcome->send($user, $token, created: false);
         $this->addFlash('success', sprintf('Mot de passe réinitialisé. Un courriel part à %s avec un lien pour en choisir un nouveau (valable 48 heures).', $user->getEmail()));

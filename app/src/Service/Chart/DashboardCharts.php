@@ -200,7 +200,7 @@ final class DashboardCharts
     // ------------------------------------------------------------------
 
     /**
-     * @param list<array{key: string, label: string, class: string}>                                                                          $series
+     * @param list<array{key: string, label: string, class: string}>                                                  $series
      * @param list<array{label: string, values: list<int>, total: int, selected: bool, href: ?string, hint: ?string}> $columns
      *
      * @return array<string, mixed>

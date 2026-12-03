@@ -111,6 +111,7 @@ final class MembershipChangeController extends AbstractController
         if ($form->isSubmitted() && $form->isValid()) {
             // Le formulaire a pu rester ouvert pendant qu'un second onglet
             // deposait deja le renouvellement : on reverifie a l'ecriture.
+            // @phpstan-ignore notIdentical.alwaysFalse (seconde lecture voulue : un autre onglet a pu deposer entre-temps)
             if (null !== $this->applications->findInSeason($member, $season)) {
                 return $this->alreadyRenewed($season);
             }

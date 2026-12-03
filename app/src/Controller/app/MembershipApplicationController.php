@@ -10,17 +10,17 @@ use App\Enum\PaymentMethod;
 use App\Form\EditMembershipType;
 use App\Form\PaperMembershipType;
 use App\Form\UpgradeMembershipType;
+use App\Repository\MemberRepository;
+use App\Repository\MembershipApplicationRepository;
+use App\Repository\UserRepository;
 use App\Service\Day;
 use App\Service\MemberDirectory;
 use App\Service\MembershipCardRenderer;
 use App\Service\MembershipNotifier;
-use App\Repository\MemberRepository;
-use App\Repository\MembershipApplicationRepository;
-use App\Repository\UserRepository;
 use App\Service\MembershipSeasons;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Psr\Log\LoggerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\Request;
@@ -695,7 +695,9 @@ final class MembershipApplicationController extends AbstractController
             'type' => MembershipType::tryFrom((string) $request->query->get('formule')),
             // Absente : la saison en cours. « toutes » : aucune restriction.
             'season' => 'toutes' === $season ? null : ((int) $season ?: MembershipSeasons::of(new \DateTimeImmutable())),
-            'philibert' => match ($philibert) { 'oui' => true, 'non' => false, default => null },
+            'philibert' => match ($philibert) {
+                'oui' => true, 'non' => false, default => null
+            },
             'images' => \in_array($images, ['refused', 'allowed'], true) ? $images : null,
             'payment' => 'none' === $payment ? 'none' : PaymentMethod::tryFrom($payment),
         ];

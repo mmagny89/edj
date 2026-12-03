@@ -3,21 +3,22 @@
 namespace App\Controller;
 
 use App\Entity\Member;
-use App\Enum\MembershipType;
-use App\Form\MemberEditType;
-use App\Service\MembershipSeasons;
-use Doctrine\ORM\EntityManagerInterface;
 use App\Entity\MembershipApplication;
+use App\Enum\MembershipType;
 use App\Form\MemberAccessRequestType;
+use App\Form\MemberEditType;
 use App\Repository\MemberRepository;
 use App\Repository\MembershipApplicationRepository;
 use App\Service\MemberAccessLink;
 use App\Service\MembershipCardRenderer;
 use App\Service\MembershipNotifier;
+use App\Service\MembershipSeasons;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\DependencyInjection\Attribute\Target;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\Session\FlashBagAwareSessionInterface;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -91,7 +92,8 @@ final class MemberSpaceController extends AbstractController
     #[Route('/adhesion/modification/termine', name: 'member_edit_done', methods: ['GET'])]
     public function editDone(Request $request): Response
     {
-        $summary = $request->getSession()->getFlashBag()->get('member_edit_done')[0] ?? null;
+        $session = $request->getSession();
+        $summary = $session instanceof FlashBagAwareSessionInterface ? ($session->getFlashBag()->get('member_edit_done')[0] ?? null) : null;
 
         // Page rechargee ou ouverte a la main : plus de recapitulatif, on repart
         // de la demande de lien.
@@ -156,13 +158,16 @@ final class MemberSpaceController extends AbstractController
             // Redirection apres enregistrement : Turbo n'affiche pas une reponse 200
             // a un POST (il attend une redirection), et un rafraichissement ne doit
             // pas renvoyer le formulaire. Le recapitulatif voyage en flash.
-            $request->getSession()->getFlashBag()->set('member_edit_done', [[
-                'firstName' => $application->getFirstName(),
-                'upgraded' => $upgraded,
-                'formula' => mb_strtolower($application->getMembershipType()?->label() ?? ''),
-                'due' => ($application->amountDue() ?? 0) > 0,
-                'dueLabel' => $application->amountDueLabel(),
-            ]]);
+            $session = $request->getSession();
+            if ($session instanceof FlashBagAwareSessionInterface) {
+                $session->getFlashBag()->set('member_edit_done', [[
+                    'firstName' => $application->getFirstName(),
+                    'upgraded' => $upgraded,
+                    'formula' => mb_strtolower($application->getMembershipType()?->label() ?? ''),
+                    'due' => ($application->amountDue() ?? 0) > 0,
+                    'dueLabel' => $application->amountDueLabel(),
+                ]]);
+            }
 
             return $this->redirectToRoute('member_edit_done');
         }

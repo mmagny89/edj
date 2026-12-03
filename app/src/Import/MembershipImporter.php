@@ -72,7 +72,6 @@ final class MembershipImporter
         'email' => 'EMAIL', 'postalCode' => 'CP', 'city' => 'VILLE', 'type' => 'TYPE',
     ];
 
-
     public function __construct(
         private readonly XlsxReader $reader,
         private readonly ValidatorInterface $validator,
@@ -212,10 +211,7 @@ final class MembershipImporter
             // ce que le programme a reellement recu.
             $read = array_map(static fn (string|int|float $title) => '« '.trim((string) $title).' »', array_filter($sheet[$headerLine], static fn ($t) => '' !== trim((string) $t)));
 
-            throw new ImportException(
-                'Colonne(s) manquante(s) : '.implode(', ', array_map(static fn (string $f) => self::LABELS[$f], $missing)).'.'
-                .' En-têtes lus : '.implode(', ', $read).'.'
-            );
+            throw new ImportException('Colonne(s) manquante(s) : '.implode(', ', array_map(static fn (string $f) => self::LABELS[$f], $missing)).'. En-têtes lus : '.implode(', ', $read).'.');
         }
 
         return [$headerLine, $columns];
@@ -364,7 +360,7 @@ final class MembershipImporter
 
         $amount = $raw['amount'] ?? null;
         $due = $application->amountDue() ?? 0;
-        if (is_numeric($amount) && (int) round((float) $amount) !== $due && '--' !== $amount) {
+        if (is_numeric($amount) && (int) round((float) $amount) !== $due) {
             $warnings[] = sprintf('cotisation de %s € dans le fichier, %d € attendus', rtrim(rtrim(number_format((float) $amount, 2, ',', ''), '0'), ','), $due);
         }
 

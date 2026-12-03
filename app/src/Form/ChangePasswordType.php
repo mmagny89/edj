@@ -14,6 +14,8 @@ use Symfony\Component\Validator\Constraints as Assert;
  * le changement depuis son compte, qui demande le mot de passe actuel, et la
  * reinitialisation par lien, ou la possession du lien tient lieu de preuve
  * (option with_current_password a false).
+ *
+ * @extends AbstractType<array<string, mixed>>
  */
 final class ChangePasswordType extends AbstractType
 {

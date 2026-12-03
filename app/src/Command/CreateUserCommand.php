@@ -26,7 +26,7 @@ use Symfony\Component\Validator\Validator\ValidatorInterface;
  */
 #[AsCommand(
     name: 'app:create-user',
-    description: "Cree un compte (ou change son mot de passe) et lui attribue un role.",
+    description: 'Cree un compte (ou change son mot de passe) et lui attribue un role.',
 )]
 final class CreateUserCommand extends Command
 {

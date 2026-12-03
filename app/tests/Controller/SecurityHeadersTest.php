@@ -60,6 +60,7 @@ final class SecurityHeadersTest extends WebTestCase
         // Feuilles de style, scripts et images : ce que le navigateur charge. Les
         // liens (canonical, og:image) sont des adresses, pas des chargements.
         foreach ($crawler->filter('link[rel="stylesheet"], script[src], img[src]') as $node) {
+            \assert($node instanceof \DOMElement);
             $url = $node->getAttribute('href') ?: $node->getAttribute('src');
             self::assertDoesNotMatchRegularExpression('#^(https?:)?//#', $url, 'Ressource externe : '.$url);
         }
