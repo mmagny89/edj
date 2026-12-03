@@ -81,11 +81,14 @@ porte "Lints Symfony (conteneur)" '[ -f bin/console ]' ci php bin/console lint:c
 porte "Audit des dépendances" '[ -f composer.lock ]' ci composer audit --abandoned=report
 porte "Style (PHP CS Fixer)" '[ -x vendor/bin/php-cs-fixer ] && ls .php-cs-fixer*.php > /dev/null 2>&1' ci vendor/bin/php-cs-fixer fix --dry-run --diff
 porte "Analyse statique (PHPStan)" '[ -x vendor/bin/phpstan ]' ci sh -c 'APP_DEBUG=1 php bin/console cache:warmup --env=dev && vendor/bin/phpstan analyse --no-progress'
+porte "Frontières du code (Deptrac)" '[ -x vendor/bin/deptrac ] && [ -f deptrac.yaml ]' ci vendor/bin/deptrac analyse --no-progress
 porte "Base de test créée et migrée" '[ -f bin/console ] && [ -d migrations ]' ci sh -c 'php bin/console doctrine:database:create --env=test --if-not-exists --no-interaction && php bin/console doctrine:migrations:migrate --env=test --no-interaction'
-porte "Tests PHP (PHPUnit)" '[ -x vendor/bin/phpunit ]' ci vendor/bin/phpunit
+# En parallèle quand le projet le prévoit (tests/parallel.sh et ParaTest), sinon en séquence ; la CI
+# GitHub reste séquentielle.
+porte "Tests PHP (PHPUnit)" '[ -x vendor/bin/phpunit ]' ci sh -c 'if [ -f tests/parallel.sh ] && [ -x vendor/bin/paratest ]; then sh tests/parallel.sh; else vendor/bin/phpunit; fi'
 
-# Nettoyage : la base jetable ne doit pas survivre à l'essai.
-docker compose exec -T database sh -c 'psql -U "$POSTGRES_USER" -d postgres -qc "DROP DATABASE IF EXISTS \"'"$base_ci"'\" WITH (FORCE)"' > /dev/null 2>&1
+# Nettoyage : la base jetable et ses bases de test (<base>_test, <base>_test1…, créées par PHPUnit) ne doivent pas survivre à l'essai.
+docker compose exec -T -e BASE="$base_ci" database sh -c 'for b in $(psql -U "$POSTGRES_USER" -d postgres -Atc "SELECT datname FROM pg_database WHERE datname = '\''$BASE'\'' OR datname LIKE '\''${BASE}\_test%'\''"); do psql -U "$POSTGRES_USER" -d postgres -qc "DROP DATABASE IF EXISTS \"$b\" WITH (FORCE)"; done' > /dev/null 2>&1
 
 if [ "$echecs" -gt 0 ]; then
 	echo "── $echecs porte(s) en échec."
