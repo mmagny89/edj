@@ -153,9 +153,6 @@ final class AttendanceLogController extends AbstractController
             throw $this->createAccessDeniedException('Ce bulletin ne se pointe pas avec ce compte.');
         }
 
-        // L'evenement du calendrier de ce jour, quand il y en a un ; sinon date libre.
-        $event = $this->events->findOnDate($day);
-
         if (!$this->isCsrfTokenValid('pointage'.$date.'-'.$application->getId(), (string) $request->request->get('_token'))) {
             $this->addFlash('error', 'Action expirée, recommencez.');
 
@@ -163,28 +160,7 @@ final class AttendanceLogController extends AbstractController
         }
 
         $action = (string) $request->request->get('action', 'paye');
-
-        $attendance = $this->attendances->findOneBy(['occurredOn' => $day, 'application' => $application])
-            ?? new EventAttendance($day, $application, $event, $this->currentUserId());
-
-        match ($action) {
-            'retirer' => $this->entityManager->remove($attendance),
-            'present' => $attendance->markFree(),
-            default => $attendance->markPaid(PaymentMethod::Cash),
-        };
-
-        if ('retirer' !== $action) {
-            $this->entityManager->persist($attendance);
-        }
-
-        $this->entityManager->flush();
-
-        $this->securityLogger->info('Pointage consommateur', [
-            'event' => 'attendance_log',
-            'user' => $this->getUser()?->getUserIdentifier(),
-            'date' => $date,
-            'action' => $action,
-        ]);
+        $this->applyAction($day, $application, $action);
 
         return $this->back($day);
     }
@@ -231,6 +207,76 @@ final class AttendanceLogController extends AbstractController
         $this->addFlash('success', sprintf('%s %s est pointé(e).', $application->getFirstName(), $application->getLastName()));
 
         return $this->back($day);
+    }
+
+    /**
+     * Pointe, ou corrige, un adherent a une date depuis sa fiche : la date se
+     * choisit, alors que la feuille du jour ne propose que le jour affiche.
+     */
+    #[Route('/fiche/{application}', name: 'app_attendance_log_member', methods: ['POST'], requirements: ['application' => '\d+'])]
+    public function fromMemberSheet(Request $request, MembershipApplication $application): Response
+    {
+        $back = $this->redirectToRoute('app_membership_show', ['id' => $application->getId()]);
+
+        if (!$this->isCsrfTokenValid('pointage-fiche-'.$application->getId(), (string) $request->request->get('_token'))) {
+            $this->addFlash('error', 'Action expirée, recommencez.');
+
+            return $back;
+        }
+
+        $date = (string) $request->request->get('date');
+        $day = Day::parse($date);
+        if (null === $day || $application->isAnonymized() || ($day > Day::today() && !$this->isGranted('ROLE_SUPER_ADMIN'))) {
+            $this->addFlash('error', 'Choisissez une date valide (pas dans l\'avenir).');
+
+            return $back;
+        }
+
+        if (!$this->isGranted('ROLE_SUPER_ADMIN')
+            && !\in_array($application, $this->applications->findConsumers(MembershipSeasons::of($day)), true)) {
+            throw $this->createAccessDeniedException('Ce bulletin ne se pointe pas avec ce compte.');
+        }
+
+        $action = (string) $request->request->get('action', 'present');
+        if (!\in_array($action, ['paye', 'present', 'retirer'], true)) {
+            $action = 'present';
+        }
+
+        $this->applyAction($day, $application, $action);
+
+        $this->securityLogger->info('Pointage depuis la fiche', [
+            'event' => 'attendance_log',
+            'user' => $this->getUser()?->getUserIdentifier(),
+            'date' => $date,
+            'action' => $action,
+        ]);
+
+        $this->addFlash('success', 'retirer' === $action
+            ? sprintf('Pointage du %s retiré.', $day->format('d/m/Y'))
+            : sprintf('Pointage du %s enregistré.', $day->format('d/m/Y')));
+
+        return $back;
+    }
+
+    /**
+     * Cree, corrige ou retire le pointage d'un adherent un jour donne.
+     */
+    private function applyAction(\DateTimeImmutable $day, MembershipApplication $application, string $action): void
+    {
+        $attendance = $this->attendances->findOneBy(['occurredOn' => $day, 'application' => $application])
+            ?? new EventAttendance($day, $application, $this->events->findOnDate($day), $this->currentUserId());
+
+        match ($action) {
+            'retirer' => $this->entityManager->remove($attendance),
+            'present' => $attendance->markFree(),
+            default => $attendance->markPaid(PaymentMethod::Cash),
+        };
+
+        if ('retirer' !== $action) {
+            $this->entityManager->persist($attendance);
+        }
+
+        $this->entityManager->flush();
     }
 
     /**

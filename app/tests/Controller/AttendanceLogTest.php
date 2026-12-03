@@ -318,6 +318,21 @@ final class AttendanceLogTest extends WebTestCase
      * Le jeton se lit sur le formulaire plutot que de se fabriquer a cote — hors
      * requete, il n'y a pas de session ou le poser.
      */
+    public function testAMemberIsPointedOnAChosenDateFromTheirSheet(): void
+    {
+        $consumer = $this->consumer('Alix', 'Fiche', self::PAST);
+        $this->logIn();
+
+        $crawler = $this->client->request('GET', '/admin/adhesions/'.$consumer->getId());
+        $form = $crawler->filter('form[action$="/admin/pointage/fiche/'.$consumer->getId().'"]')->form(['date' => self::PAST, 'action' => 'paye']);
+        $this->client->submit($form);
+        $this->em->clear();
+
+        $attendance = $this->attendance(self::PAST, $consumer);
+        self::assertNotNull($attendance);
+        self::assertTrue($attendance->isPaid());
+    }
+
     private function press(string $date, MembershipApplication $consumer, string $action): void
     {
         $crawler = $this->client->request('GET', '/admin/pointage?date='.$date);

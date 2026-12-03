@@ -473,6 +473,20 @@ class MembershipApplication
     }
 
     /**
+     * Statut d'un bulletin qui vient d'arriver : la formule consommateur n'a
+     * aucune cotisation a encaisser, elle est validee d'emblee ; une formule
+     * annuelle attend son encaissement.
+     */
+    public function settleInitialStatus(?int $adminId = null, ?\DateTimeImmutable $now = null): static
+    {
+        if (MembershipType::Consumer === $this->membershipType) {
+            $this->validate(null, $adminId, $now);
+        }
+
+        return $this;
+    }
+
+    /**
      * Annule l'adhesion. Le moyen de reglement est efface : il ne designerait
      * plus qu'un encaissement qui n'a pas lieu d'etre, ou qui a ete rembourse.
      */

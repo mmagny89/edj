@@ -140,7 +140,7 @@ const renderCarousel = (events, filter, today) => {
           <span>${event.date.getDate()}</span>
           <small>${new Intl.DateTimeFormat('fr-FR', { month: 'short' }).format(event.date)}</small>
         </time>
-        ${event.ics ? `<a class="event-slide__calendar" href="${escapeHtml(event.ics)}" download aria-label="Ajouter à mon agenda : ${escapeHtml(event.title)}" title="Ajouter à mon agenda"><i class="fa-regular fa-calendar-plus" aria-hidden="true"></i></a>` : ''}
+        ${event.ics ? `<a class="event-slide__calendar" href="${escapeHtml(event.ics)}" data-turbo="false" aria-label="Ajouter à mon agenda : ${escapeHtml(event.title)}" title="Ajouter à mon agenda"><i class="fa-regular fa-calendar-plus" aria-hidden="true"></i></a>` : ''}
       </div>
       <div class="event-slide__content">
         <p><i class="fa-solid ${eventTypeIcons[event.type]}" aria-hidden="true"></i> ${escapeHtml(eventTypeLabels[event.type])}</p>
@@ -214,6 +214,34 @@ const animateCounters = () => {
   });
 };
 
+// Le calendrier et les compteurs se construisent apres l'arrivee sur la page :
+// leur hauteur change et l'ancre visee (#adhesion, #contact...) se retrouve
+// decalee. On la recale une fois le contenu en place, sans animation.
+// Apres un envoi refuse, la page revient en haut : on amene la premiere erreur a
+// l'ecran, sans quoi « quelques champs demandent votre attention » ne dit pas
+// lesquels.
+const revealFirstError = () => {
+  const error = document.querySelector('.membership-form .form-error, .membership-form [data-form-error]');
+  if (!error || !document.querySelector('.form-alert')) {
+    return;
+  }
+  const target = error.closest('.form-grid > *, fieldset, .choice-row') || error;
+  requestAnimationFrame(() => {
+    target.scrollIntoView({ behavior: 'instant', block: 'center' });
+    target.querySelector('input, select, textarea')?.focus({ preventScroll: true });
+  });
+};
+
+const realignToHash = () => {
+  const id = decodeURIComponent(window.location.hash.slice(1));
+  if (!id) {
+    return;
+  }
+  requestAnimationFrame(() => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'instant', block: 'start' });
+  });
+};
+
 // turbo:load et non DOMContentLoaded : Turbo Drive remplace le corps de la
 // page a chaque navigation sans recharger le document, et DOMContentLoaded ne
 // se declenche donc qu'au tout premier chargement. Le carrousel, le prochain
@@ -273,6 +301,8 @@ document.addEventListener('turbo:load', () => {
   updateNextEvent(events, today);
   refreshCarousel();
   animateCounters();
+  realignToHash();
+  revealFirstError();
 });
 
 

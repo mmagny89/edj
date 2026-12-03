@@ -145,6 +145,32 @@
         </div>
     </section>
 
+    {% if not application.anonymized and not application.cancelled %}
+        {% set today = 'now'|date('Y-m-d', 'Europe/Paris') %}
+        <section class="card mt-6 p-6" aria-labelledby="t-pointage">
+            <h2 id="t-pointage" class="text-lg font-bold text-ink">Pointer une présence</h2>
+            <p class="mt-2 text-sm text-slate-600">Enregistre le passage à la date choisie (l'évènement du calendrier de ce jour est rattaché s'il existe).</p>
+            <form method="post" action="{{ path('app_attendance_log_member', {application: application.id}) }}" class="mt-4 flex flex-wrap items-end gap-3">
+                <input type="hidden" name="_token" value="{{ csrf_token('pointage-fiche-' ~ application.id) }}">
+                <div>
+                    <label for="pointage-date" class="mb-1.5 block text-sm font-semibold text-slate-800">Date</label>
+                    <input type="date" name="date" id="pointage-date" required value="{{ today }}"
+                           {% if not is_granted('ROLE_SUPER_ADMIN') %}max="{{ today }}"{% endif %}
+                           class="block min-h-11 rounded-lg border border-slate-300 px-3 py-2 text-base focus:border-brand">
+                </div>
+                <div>
+                    <label for="pointage-action" class="mb-1.5 block text-sm font-semibold text-slate-800">Action</label>
+                    <select name="action" id="pointage-action" class="block min-h-11 rounded-lg border border-slate-300 px-3 py-2 text-base focus:border-brand">
+                        <option value="present">Présent(e), sans paiement</option>
+                        <option value="paye">Présent(e), 1 € payé en espèces</option>
+                        <option value="retirer">Retirer le pointage de cette date</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-primary">{{ ui.icon('check') }} Enregistrer</button>
+            </form>
+        </section>
+    {% endif %}
+
     <div class="mt-8 grid gap-6 lg:grid-cols-2">
         {% if not application.anonymized %}
             <section class="card p-6" aria-labelledby="t-adherent">

@@ -19,7 +19,7 @@ enum MembershipStatus: string
     public function label(): string
     {
         return match ($this) {
-            self::Pending => 'En attente',
+            self::Pending => 'En attente de cotisation',
             self::Validated => 'Validée',
             self::Cancelled => 'Annulée',
         };
