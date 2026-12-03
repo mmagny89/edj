@@ -62,7 +62,7 @@
                     {label: 'Renouvellements', value: stats.renewals, hint: 'déjà adhérents avant'},
                     {label: 'Mineurs', value: stats.minors, hint: 'au 1er octobre'},
                     {label: 'Âge moyen', value: stats.averageAge is null ? '—' : stats.averageAge|number_format(1, ',', ' ') ~ ' ans', hint: 'au 1er octobre'},
-                    {label: 'En attente', value: stats.pending, hint: stats.cancelled ~ ' annulée(s)'},
+                    {label: 'En attente de cotisation', value: stats.pending, hint: stats.cancelled ~ ' annulée(s)'},
                 ] %}
                 {% for chiffre in chiffres %}
                     <div class="card px-4 py-3">

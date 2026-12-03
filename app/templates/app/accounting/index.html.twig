@@ -25,6 +25,8 @@
         <a href="{{ path('app_accounting_export', {saison: season}) }}" class="btn btn-primary">{{ ui.icon('download') }} Exporter en CSV</a>
     </div>
 
+    {{ include('app/accounting/_tabs.html.twig', {current: 'app_accounting'}) }}
+
     <form method="get" action="{{ path('app_accounting') }}" class="mt-8 flex flex-wrap items-end gap-3" aria-label="Saison affichée">
         <div>
             <label for="c-saison" class="mb-1.5 block text-sm font-semibold text-slate-800">Saison</label>

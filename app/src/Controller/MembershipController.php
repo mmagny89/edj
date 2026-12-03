@@ -46,6 +46,7 @@ final class MembershipController extends AbstractController
             // ensuite l'acces a la fiche et a la carte.
             $application->clearGuardianUnlessMinor();
             $this->members->attach($application);
+            $application->settleInitialStatus();
             $this->entityManager->persist($application);
             $this->entityManager->flush();
 
