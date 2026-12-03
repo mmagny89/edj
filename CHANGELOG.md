@@ -10,6 +10,19 @@ GitHub, par `.github/workflows/release.yml`.
 
 ### Ajoute
 
+- **Caisse** (comptabilite > Caisse) : mouvements d'argent (libelle, date, somme entree ou sortie), solde calcule, et
+  soldes declares avec la mention « verifie en physique ».
+- **Pointage depuis la fiche adherent** : a la date choisie, present, paye ou retrait.
+- **Nouvelle inscription** : bouton sur la page de confirmation du bulletin, pour inscrire plusieurs personnes.
+- **Statut initial** : « En attente de cotisation » pour les formules annuelles, « Validee » d'emblee pour le
+  consommateur (bulletin en ligne et fiche papier).
+
+### Corrige
+
+- Fichier `.ics` : affiche en ligne et non en telechargement, pour que mobile et bureau proposent l'application
+  Agenda au lieu d'afficher le texte du fichier.
+- Ancres du site : l'en-tete collant ne masque plus la cible, et l'ancre est recalee une fois le calendrier construit.
+
 - **Deduction des seances payees** : au passage de consommateur a une adhesion annuelle, les euros payes jusqu'a ce
   jour sont deduits de la cotisation (sans remboursement). Visible sur la fiche, au passage a l'annuel et en
   comptabilite ; la fiche d'une adhesion individuelle liste les membres du foyer rattaches et leur montant du.

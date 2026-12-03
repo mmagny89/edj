@@ -1,0 +1,139 @@
+{% extends 'app/layout.html.twig' %}
+{% import 'app/_icons.html.twig' as ui %}
+
+{% block title %}Caisse - Envie de Jouer{% endblock %}
+
+{% macro euros(cents) %}{{ (cents / 100)|number_format(2, ',', ' ') }} €{% endmacro %}
+
+{% block content %}
+    {% import _self as money %}
+
+    <h1 class="text-3xl font-bold text-ink">Comptabilité</h1>
+    {{ include('app/accounting/_tabs.html.twig', {current: 'app_accounting_cash'}) }}
+
+    <section class="mt-6 grid gap-4 sm:grid-cols-2" aria-label="Solde de la caisse">
+        <div class="card p-5">
+            <p class="text-sm font-semibold text-slate-600">Solde calculé (somme des mouvements)</p>
+            <p class="mt-1 text-3xl font-bold {{ balance < 0 ? 'text-danger' : 'text-ink' }}">{{ money.euros(balance) }}</p>
+        </div>
+        <div class="card p-5">
+            <p class="text-sm font-semibold text-slate-600">Dernier solde déclaré</p>
+            {% if lastCount %}
+                <p class="mt-1 text-3xl font-bold text-ink">{{ money.euros(lastCount.amountCents) }}</p>
+                <p class="mt-1 text-sm text-slate-600">
+                    au {{ lastCount.countedOn|date('d/m/Y') }} ·
+                    {% if lastCount.verified %}<strong class="text-emerald-800">vérifié en physique</strong>{% else %}<strong class="text-amber-800">non vérifié en physique</strong>{% endif %}
+                    {% if lastCount.amountCents != balance %} · écart avec le solde calculé : {{ money.euros(lastCount.amountCents - balance) }}{% endif %}
+                </p>
+            {% else %}
+                <p class="mt-1 text-slate-600">Aucun solde déclaré.</p>
+            {% endif %}
+        </div>
+    </section>
+
+    <div class="mt-8 grid gap-6 lg:grid-cols-2">
+        <section class="card p-6" aria-labelledby="t-mouvement">
+            <h2 id="t-mouvement" class="text-lg font-bold text-ink">Nouveau mouvement</h2>
+            <form method="post" action="{{ path('app_accounting_cash_movement') }}" class="mt-4 grid gap-4 sm:grid-cols-2">
+                <input type="hidden" name="_token" value="{{ csrf_token('caisse-mouvement') }}">
+                <div class="sm:col-span-2">
+                    <label for="m-label" class="mb-1.5 block text-sm font-semibold text-slate-800">Libellé</label>
+                    <input type="text" name="label" id="m-label" required maxlength="160" class="block min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2 text-base focus:border-brand">
+                </div>
+                <div>
+                    <label for="m-date" class="mb-1.5 block text-sm font-semibold text-slate-800">Date</label>
+                    <input type="date" name="date" id="m-date" required value="{{ today }}" max="{{ today }}" class="block min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2 text-base focus:border-brand">
+                </div>
+                <div>
+                    <label for="m-amount" class="mb-1.5 block text-sm font-semibold text-slate-800">Montant (€)</label>
+                    <input type="text" inputmode="decimal" name="amount" id="m-amount" required placeholder="12,50" class="block min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2 text-base focus:border-brand">
+                </div>
+                <fieldset class="sm:col-span-2">
+                    <legend class="mb-1.5 text-sm font-semibold text-slate-800">Sens</legend>
+                    <div class="flex flex-wrap gap-6">
+                        <label class="flex min-h-11 items-center gap-2"><input type="radio" name="direction" value="entree" checked> Somme entrée</label>
+                        <label class="flex min-h-11 items-center gap-2"><input type="radio" name="direction" value="sortie"> Somme sortie</label>
+                    </div>
+                </fieldset>
+                <div class="sm:col-span-2">
+                    <button type="submit" class="btn btn-primary">{{ ui.icon('check') }} Enregistrer le mouvement</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="card p-6" aria-labelledby="t-solde">
+            <h2 id="t-solde" class="text-lg font-bold text-ink">Déclarer le solde de la caisse</h2>
+            <form method="post" action="{{ path('app_accounting_cash_count') }}" class="mt-4 grid gap-4 sm:grid-cols-2">
+                <input type="hidden" name="_token" value="{{ csrf_token('caisse-solde') }}">
+                <div>
+                    <label for="s-date" class="mb-1.5 block text-sm font-semibold text-slate-800">Date</label>
+                    <input type="date" name="date" id="s-date" required value="{{ today }}" max="{{ today }}" class="block min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2 text-base focus:border-brand">
+                </div>
+                <div>
+                    <label for="s-amount" class="mb-1.5 block text-sm font-semibold text-slate-800">Solde (€)</label>
+                    <input type="text" inputmode="decimal" name="amount" id="s-amount" required placeholder="{{ (balance / 100)|number_format(2, ',', '') }}" class="block min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2 text-base focus:border-brand">
+                </div>
+                <div class="sm:col-span-2">
+                    <label for="s-note" class="mb-1.5 block text-sm font-semibold text-slate-800">Note (facultatif)</label>
+                    <input type="text" name="note" id="s-note" maxlength="255" class="block min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2 text-base focus:border-brand">
+                </div>
+                <label class="flex min-h-11 items-center gap-2 sm:col-span-2"><input type="checkbox" name="verified" value="1"> Solde vérifié en physique (argent compté dans la caisse)</label>
+                <div class="sm:col-span-2">
+                    <button type="submit" class="btn btn-primary">{{ ui.icon('check') }} Enregistrer le solde</button>
+                </div>
+            </form>
+
+            {% if counts %}
+                <h3 class="mt-6 text-sm font-semibold text-slate-600">Derniers soldes déclarés</h3>
+                <ul class="mt-2 divide-y divide-slate-100 text-sm">
+                    {% for count in counts %}
+                        <li class="flex flex-wrap justify-between gap-2 py-2">
+                            <span>{{ count.countedOn|date('d/m/Y') }}{% if count.note %} · {{ count.note }}{% endif %}</span>
+                            <span><strong>{{ money.euros(count.amountCents) }}</strong> · {{ count.verified ? 'vérifié' : 'non vérifié' }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </section>
+    </div>
+
+    <section class="card mt-8 p-6" aria-labelledby="t-mouvements">
+        <h2 id="t-mouvements" class="text-lg font-bold text-ink">Mouvements</h2>
+        {% if movements %}
+            <div class="mt-4 overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead>
+                        <tr class="border-b border-slate-200 text-slate-600">
+                            <th scope="col" class="py-2 pr-3">Date</th>
+                            <th scope="col" class="py-2 pr-3">Libellé</th>
+                            <th scope="col" class="py-2 pr-3 text-right">Entrée</th>
+                            <th scope="col" class="py-2 pr-3 text-right">Sortie</th>
+                            {% if is_granted('ROLE_SUPER_ADMIN') %}<th scope="col" class="py-2"><span class="sr-only">Actions</span></th>{% endif %}
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for movement in movements %}
+                            <tr>
+                                <td class="py-2 pr-3 whitespace-nowrap">{{ movement.occurredOn|date('d/m/Y') }}</td>
+                                <td class="py-2 pr-3">{{ movement.label }}</td>
+                                <td class="py-2 pr-3 text-right whitespace-nowrap">{{ movement.income ? money.euros(movement.amountCents) }}</td>
+                                <td class="py-2 pr-3 text-right whitespace-nowrap">{{ not movement.income ? money.euros(-movement.amountCents) }}</td>
+                                {% if is_granted('ROLE_SUPER_ADMIN') %}
+                                    <td class="py-2 text-right">
+                                        <form method="post" action="{{ path('app_accounting_cash_movement_delete', {id: movement.id}) }}"
+                                              data-controller="confirm" data-confirm-message-value="Supprimer ce mouvement de caisse ?" data-action="submit->confirm#ask">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('caisse-supprimer-' ~ movement.id) }}">
+                                            <button type="submit" class="btn btn-danger">Supprimer</button>
+                                        </form>
+                                    </td>
+                                {% endif %}
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <p class="mt-2 text-slate-600">Aucun mouvement enregistré.</p>
+        {% endif %}
+    </section>
+{% endblock %}

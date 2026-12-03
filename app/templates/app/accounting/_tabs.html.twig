@@ -1,0 +1,7 @@
+<nav aria-label="Sections de la comptabilité" class="mt-6 flex gap-2 border-b border-slate-200">
+    {% for tab in [{route: 'app_accounting', label: 'Journal des recettes'}, {route: 'app_accounting_cash', label: 'Caisse'}] %}
+        <a href="{{ path(tab.route) }}"
+           class="-mb-px min-h-11 border-b-2 px-4 py-2.5 text-sm font-semibold {{ current == tab.route ? 'border-brand text-ink' : 'border-transparent text-slate-600 hover:text-ink' }}"
+           {{ current == tab.route ? 'aria-current="page"' }}>{{ tab.label }}</a>
+    {% endfor %}
+</nav>
