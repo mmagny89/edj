@@ -8,6 +8,8 @@ GitHub, par `.github/workflows/release.yml`.
 
 ## [Non publie]
 
+## [1.6.0] - 2026-12-03
+
 ### Ajoute
 
 - **Caisse** (comptabilite > Caisse) : mouvements d'argent (libelle, date, somme entree ou sortie), solde calcule, et
@@ -16,12 +18,6 @@ GitHub, par `.github/workflows/release.yml`.
 - **Nouvelle inscription** : bouton sur la page de confirmation du bulletin, pour inscrire plusieurs personnes.
 - **Statut initial** : « En attente de cotisation » pour les formules annuelles, « Validee » d'emblee pour le
   consommateur (bulletin en ligne et fiche papier).
-
-### Corrige
-
-- Fichier `.ics` : affiche en ligne et non en telechargement, pour que mobile et bureau proposent l'application
-  Agenda au lieu d'afficher le texte du fichier.
-- Ancres du site : l'en-tete collant ne masque plus la cible, et l'ancre est recalee une fois le calendrier construit.
 
 - **Deduction des seances payees** : au passage de consommateur a une adhesion annuelle, les euros payes jusqu'a ce
   jour sont deduits de la cotisation (sans remboursement). Visible sur la fiche, au passage a l'annuel et en
@@ -46,7 +42,18 @@ GitHub, par `.github/workflows/release.yml`.
   avec respect de « Do Not Track » / « Global Privacy Control », URL sans requete (les liens signes ne partent pas),
   case de refus sur la page « Donnees personnelles ». La politique de contenu n'ouvre que cet hote.
 
+### Corrige
+
+- Fichier `.ics` : affiche en ligne et non en telechargement, pour que mobile et bureau proposent l'application
+  Agenda au lieu d'afficher le texte du fichier.
+- Ancres du site : l'en-tete collant ne masque plus la cible, et l'ancre est recalee une fois le calendrier construit.
+
+- Erreurs du bulletin d'adhesion : affichees en rouge sous chaque champ, la premiere amenee a l'ecran.
+- Dependances : Symfony 8.1.12, qui corrige onze paquets signales par `composer audit`.
+
 ### Modifie
+
+- CI : un seul job « Qualite », Dependabot mensuel, audit des dependances hebdomadaire.
 
 - **Heure de Paris** : les dates et heures, enregistrees en UTC, s'affichent a l'heure de Paris ; « aujourd'hui »,
   les saisons et les exports CSV suivent aussi le jour de Paris.
@@ -702,7 +709,8 @@ depot public.
 - Metriques Caddy sur une ecoute interne `:2020`, pour une supervision d'hote.
 - Attrapeur de courriels Mailpit en developpement.
 
-[Non publie]: https://github.com/mmagny89/edj/compare/v1.5.0...HEAD
+[Non publie]: https://github.com/mmagny89/edj/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/mmagny89/edj/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/mmagny89/edj/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/mmagny89/edj/compare/v1.3.0...v1.4.0
 [1.1.0]: https://github.com/mmagny89/edj/compare/v1.0.0...v1.1.0
