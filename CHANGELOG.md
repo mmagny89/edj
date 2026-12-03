@@ -8,6 +8,10 @@ GitHub, par `.github/workflows/release.yml`.
 
 ## [Non publie]
 
+### Securite
+
+- **PHP 8.5.13** et FrankenPHP 1.14.0 (le `.env` et les deux `.dist` d'environnement), pour que l'image de developpement, la CI et la production partent du meme correctif. Le deploiement construit l'image avec `build --pull`.
+
 ## [1.6.0] - 2026-12-03
 
 ### Ajoute
