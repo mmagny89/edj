@@ -55,37 +55,47 @@ env:
   SYMFONY_TRUSTED_PROXIES: ''
 
 jobs:
-  # Un seul job : des jobs separes rejouaient l'installation et facturaient chacun
-  # au moins une minute (compte gratuit : 2 000 minutes par mois en prive,
-  # conventions §ci/qualite). Les controles statiques s'executent tous, meme si
-  # l'un echoue, pour tout corriger en un passage ; schema, tests et image
-  # n'attendent que des portes vertes. « Qualité » est l'unique controle requis
-  # de la protection de branche.
-  qualite:
-    name: Qualité
+  # Porte 1 : controles statiques, sans base ni service. Ils s'executent tous,
+  # meme si l'un echoue, pour tout corriger en un passage ; la porte suivante
+  # n'attend que celle-ci verte. Un job par phase, pas par outil : chaque job
+  # refait l'installation et est facture au moins une minute (compte gratuit :
+  # 2 000 minutes par mois en prive, conventions §ci/qualite).
+  statique:
+    name: Qualité — statique
     # push sur develop : utile seulement si la pre-production se deploie ; sinon
     # la pull request a deja tout verifie.
     if: >-
       github.event.pull_request.draft != true &&
       (github.event_name != 'push' || github.ref != 'refs/heads/develop' || vars.DEPLOIEMENT_STAGING == 'oui')
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    services:
-      database:
-        image: postgres:18-alpine
-        env:
-          POSTGRES_USER: edj
-          POSTGRES_PASSWORD: edj
-          POSTGRES_DB: edj
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U edj"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
+    timeout-minutes: 10
+    outputs:
+      # « true » quand l'image a pu changer : decide du job image sur une PR.
+      image: ${{ steps.perimetre.outputs.image }}
+      # « true » quand l'interface a pu changer : decide du job interface sur une PR.
+      ui: ${{ steps.perimetre.outputs.ui }}
     steps:
       - uses: actions/checkout@v5
+        with:
+          # Sur une PR, le commit de fusion et son premier parent : de quoi
+          # lister les fichiers touches.
+          fetch-depth: 2
+
+      - name: Perimetre de l'image et de l'interface
+        id: perimetre
+        working-directory: .
+        run: |
+          if [ "${{ github.event_name }}" != "pull_request" ] || git diff --name-only HEAD^1 HEAD | grep -qE '^(app/(templates|assets|public|translations)/|e2e/|docker/|compose.*\.yml$)'; then
+            echo "ui=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ui=false" >> "$GITHUB_OUTPUT"
+          fi
+          if [ "${{ github.event_name }}" != "pull_request" ] || git diff --name-only HEAD^1 HEAD | grep -qE '^(docker/|compose.*\.yml$|\.env$|app/(composer\.(json|lock)|package(-lock)?\.json|webpack\.config\.js)$)'; then
+            echo "image=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "image=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: ./.github/actions/php
         id: php
 
@@ -141,39 +151,54 @@ jobs:
             echo "Deptrac non configure — porte ignoree."
           fi
 
-      # Le build du front sert deux fois : porte a part entiere, et prerequis des
-      # tests (les gabarits lisent le manifeste Encore).
+  # Porte 2 : build du front, schema et tests, sur une base neuve.
+  tests:
+    name: Qualité — tests
+    needs: statique
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      database:
+        image: postgres:18-alpine
+        env:
+          POSTGRES_USER: edj
+          POSTGRES_PASSWORD: edj
+          POSTGRES_DB: edj
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U edj"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/php
+
+      # Les gabarits lisent le manifeste Encore : sans build, les pages echouent.
       - uses: actions/setup-node@v7
-        if: ${{ !cancelled() && steps.php.outcome == 'success' }}
         with:
           node-version: '26'
           cache: npm
           cache-dependency-path: app/package-lock.json
 
       - name: Build du front (Webpack Encore)
-        id: front
-        if: ${{ !cancelled() && steps.php.outcome == 'success' }}
         run: |
           npm ci --no-audit --no-fund
           npm run build
 
-      # Schema et tests n'attendent que des portes vertes ; les migrations
-      # precedent les tests sur la meme base neuve.
       - name: Schema en phase avec les entites
-        if: ${{ success() }}
         run: |
           php bin/console doctrine:database:create --if-not-exists --no-interaction
           php bin/console doctrine:migrations:migrate --no-interaction
           php bin/console doctrine:schema:validate
 
       - name: Base de test
-        if: ${{ success() }}
         run: |
           php bin/console doctrine:database:create --env=test --if-not-exists --no-interaction
           php bin/console doctrine:migrations:migrate --env=test --no-interaction
 
       - name: Tests
-        if: ${{ success() }}
         run: |
           if [ -n "$(find tests -name '*Test.php' -print -quit)" ]; then
             vendor/bin/phpunit
@@ -182,16 +207,27 @@ jobs:
             echo "Aucun test — porte ignoree."
           fi
 
-      - name: Lire les versions du .env racine
-        if: ${{ success() }}
+  # Porte du projet, en aval des tests : le build du stage prod ne tourne que
+  # si l'image a pu changer (condition calculee dans « statique » : un job
+  # ignore ne coute rien, une etape sautee couterait une minute).
+  image:
+    name: Image — build du stage prod
+    needs: [statique, tests]
+    if: github.event_name != 'pull_request' || needs.statique.outputs.image == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
         working-directory: .
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Lire les versions du .env racine
         run: grep -E '^(PHP_VERSION|FRANKENPHP_VERSION|PHP_EXTENSION_INSTALLER_VERSION|NODE_VERSION)=' .env >> "$GITHUB_ENV"
 
       - uses: docker/setup-buildx-action@v4
-        if: ${{ success() }}
 
-      - name: Image — build du stage prod
-        if: ${{ success() }}
+      - name: docker build (stage prod)
         uses: docker/build-push-action@v7
         with:
           context: .
@@ -206,6 +242,50 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+  # Porte 3 : parcours d'interface, @smoke seulement (court). Le parcours complet
+  # se joue en local avant la fusion (make avant-merge). Sur une PR : seulement
+  # si l'interface change (sortie ui de « statique ») ; un job ignore ne coute rien.
+  interface:
+    name: Parcours d'interface (smoke)
+    needs: [statique, tests]
+    if: github.event_name != 'pull_request' || needs.statique.outputs.ui == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: .
+    steps:
+      - uses: actions/checkout@v5
+
+      # Le conteneur de developpement monte app/ et lit public/build : le front se
+      # compile avant, sur le runner, en mode developpement (le mode production
+      # casse l'affichage tant que le cache n'est pas vide).
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Build du front (developpement)
+        working-directory: app
+        run: |
+          npm ci --no-audit --no-fund
+          npm run dev
+
+      # Le .env racine fixe l'utilisateur du poste de developpement ; le runner a le sien.
+      - name: Demarrer le stack de developpement
+        run: |
+          echo "USER_ID=$(id -u)" >> "$GITHUB_ENV"
+          echo "GROUP_ID=$(id -g)" >> "$GITHUB_ENV"
+          USER_ID=$(id -u) GROUP_ID=$(id -g) docker compose up -d --wait
+
+      - name: Parcours @smoke
+        run: outils/e2e.sh --smoke
+
+      - name: Journaux du stack en cas d'echec
+        if: failure()
+        run: docker compose logs --tail=200
+
   # Le deploiement lui-meme vit sur le serveur : outils/deployer.sh, versionne
   # avec le projet, appele par une forced command SSH (conventions, section
   # 22). Ce job n'envoie donc aucune commande — l'argument "prod" est fixe par
@@ -213,7 +293,7 @@ jobs:
   # jamais la machine, et la cle confiee a GitHub ne peut rien lancer d'autre.
   deploiement-prod:
     name: Deploiement en production
-    needs: qualite
+    needs: [statique, tests, interface, image]
     # Deux gardes cumulees, jamais une seule :
     #   - la branche, et jamais une pull request : une PR d'un depot tiers
     #     deploierait du code non relu ;
@@ -284,7 +364,7 @@ jobs:
 
   deploiement-staging:
     name: Deploiement en pre-production
-    needs: qualite
+    needs: [statique, tests, interface, image]
     # Deux gardes cumulees, jamais une seule :
     #   - la branche, et jamais une pull request : une PR d'un depot tiers
     #     deploierait du code non relu ;

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# pre-merge-commit — fusion dans develop ou main : contrôle COMPLET (Playwright compris) avant le commit
+# de fusion, sauf si cet arbre l'a déjà passé (outils/controles.sh exiger). Autre branche : rien.
+# Ne se déclenche pas sur un fast-forward ni un squash : utiliser `make merger BRANCHE=…`.
+# SKIP_CHECKS=1 l'emporte, à justifier.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+[ "${SKIP_CHECKS:-}" = "1" ] && { echo "pre-merge-commit : contrôles ignorés (SKIP_CHECKS=1)."; exit 0; }
+[ -x outils/controles.sh ] || exit 0
+outils/controles.sh exiger || { echo "pre-merge-commit : contrôle complet échoué, fusion non validée (git merge --abort)." >&2; exit 1; }
