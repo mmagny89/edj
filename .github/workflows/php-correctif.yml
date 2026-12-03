@@ -57,3 +57,12 @@ jobs:
             exit 1
           fi
           echo "PHP $declaree — dernier correctif de la branche $branche."
+
+      # Une faille publiee apres la derniere PR ne se voit qu'ici. Meme job, donc
+      # meme minute facturee ; composer est fourni par le runner et lit
+      # composer.lock sans rien installer.
+      - name: Audit des dependances
+        if: ${{ !cancelled() }}
+        run: |
+          [ -f app/composer.lock ] || { echo "composer.lock absent — ignore."; exit 0; }
+          composer audit --locked --abandoned=report --working-dir=app
