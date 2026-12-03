@@ -207,9 +207,9 @@ jobs:
             echo "Aucun test — porte ignoree."
           fi
 
-  # Porte du projet, en aval des tests : le build du stage prod ne tourne que
-  # si l'image a pu changer (condition calculee dans « statique » : un job
-  # ignore ne coute rien, une etape sautee couterait une minute).
+  # Porte 3 : build du stage prod. L'image qui part en production se construit ici, sans être publiée : un
+  # Dockerfile cassé se voit avant le déploiement. Elle ne tourne que si l'image a pu changer (condition
+  # calculée dans « statique » : un job ignoré ne coûte rien, une étape sautée coûterait une minute).
   image:
     name: Image — build du stage prod
     needs: [statique, tests]
@@ -220,29 +220,47 @@ jobs:
       run:
         working-directory: .
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Lire les versions du .env racine
-        run: grep -E '^(PHP_VERSION|FRANKENPHP_VERSION|PHP_EXTENSION_INSTALLER_VERSION|NODE_VERSION)=' .env >> "$GITHUB_ENV"
+      - name: Dockerfile present ?
+        id: dockerfile
+        run: |
+          if [ -f docker/php/Dockerfile ]; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "⊘ **Image** — docker/php/Dockerfile absent." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # Les ARG du Dockerfile qui ont une valeur dans le .env racine (PHP_VERSION, FRANKENPHP_VERSION, NODE_VERSION…)
+      # : une seule source de versions, sans liste à tenir ici.
+      - name: Versions du .env racine
+        id: versions
+        if: steps.dockerfile.outputs.present == 'true'
+        run: |
+          args=""
+          for a in $(sed -n 's/^ARG \([A-Z_]*\)$/\1/p' docker/php/Dockerfile | sort -u); do
+            v=$(sed -n "s/^$a=//p" .env | head -n1)
+            [ -n "$v" ] && args="$args$a=$v"$'\n'
+          done
+          { echo "args<<EOF"; printf '%s' "$args"; echo "EOF"; } >> "$GITHUB_OUTPUT"
 
       - uses: docker/setup-buildx-action@v4
+        if: steps.dockerfile.outputs.present == 'true'
 
       - name: docker build (stage prod)
+        if: steps.dockerfile.outputs.present == 'true'
         uses: docker/build-push-action@v7
         with:
           context: .
           file: docker/php/Dockerfile
           target: prod
           push: false
-          build-args: |
-            PHP_VERSION=${{ env.PHP_VERSION }}
-            FRANKENPHP_VERSION=${{ env.FRANKENPHP_VERSION }}
-            PHP_EXTENSION_INSTALLER_VERSION=${{ env.PHP_EXTENSION_INSTALLER_VERSION }}
-            NODE_VERSION=${{ env.NODE_VERSION }}
+          build-args: ${{ steps.versions.outputs.args }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  # Porte 3 : parcours d'interface, @smoke seulement (court). Le parcours complet
+  # Porte 4 : parcours d'interface, @smoke seulement (court). Le parcours complet
   # se joue en local avant la fusion (make avant-merge). Sur une PR : seulement
   # si l'interface change (sortie ui de « statique ») ; un job ignore ne coute rien.
   interface:
