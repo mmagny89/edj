@@ -696,7 +696,7 @@ final class MembershipApplicationController extends AbstractController
             // Absente : la saison en cours. « toutes » : aucune restriction.
             'season' => 'toutes' === $season ? null : ((int) $season ?: MembershipSeasons::of(new \DateTimeImmutable())),
             'philibert' => match ($philibert) {
-                'oui' => true, 'non' => false, default => null
+                'oui' => true, 'non' => false, default => null,
             },
             'images' => \in_array($images, ['refused', 'allowed'], true) ? $images : null,
             'payment' => 'none' === $payment ? 'none' : PaymentMethod::tryFrom($payment),
