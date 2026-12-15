@@ -29,6 +29,7 @@ accidents realistes, du plus frequent au plus rare :
 | **Session de gestion coupee apres 30 minutes d'inactivite** | `IdleSessionSubscriber` |
 | Un compte bloque ou dont le role change perd ses sessions ouvertes a la requete suivante | `User::isEqualTo` |
 | Fiche et carte d'adherent : pas de compte, un lien signe de 30 minutes (2 heures pour renouveler), identique que le numero existe ou non | `MemberAccessLink` |
+| Verification d'adhesion pour aqoj (serveur a serveur, F10) : appel signe HMAC-SHA256 (horodatage a 5 minutes pres, comparaison a temps constant), secret `AQOJ_PARTAGE_SECRET` dans l'environnement seulement (absent : 404), hors pare-feu de session, 30 appels par minute et par IP (120 par minute en tout apres signature valable), une seule reponse negative, jamais de nom, d'adresse ni de formule. Un echec de signature est journalise sans corps ni numero | `AqojAdhesionController`, `AqojSignature`, `AdhesionVerifier`, `rate_limiter.yaml` |
 | Comptes d'administration : seul le super-administrateur les cree, bloque ou promeut | `UserAdminController` |
 | Journal des actions sensibles (validation, annulation, anonymisation, export, creation de compte) par identifiant, jamais par adresse e-mail | `monolog.logger.security` |
 | Historique des decisions sur chaque fiche : qui, quand | `MembershipEvent` |
@@ -38,6 +39,14 @@ accidents realistes, du plus frequent au plus rare :
 | Secrets hors du depot (`.env.prod.local`), jamais dans l'image | conventions du projet |
 | Audit des dependances a chaque integration | `composer audit` en CI |
 | **Sauvegardes chiffrables en AES-256**, dump jamais ecrit en clair | `outils/sauvegarder.sh` |
+
+### Echange avec aqoj (verification d'adhesion)
+
+- **Finalite** : reserver l'inscription du site « A quoi on joue » aux adherents, sans second compte.
+- **Donnees recues** : numero d'adherent et e-mail (`verifier`), ou numero seul (`statut`, revalidation d'un compte deja rattache : aqoj ne garde pas l'e-mail).
+- **Donnees emises** : `actif` et, si vrai, `jusqu_au` (fin de la saison couverte). Rien d'autre.
+- **Destinataire** : le serveur d'aqoj, seul detenteur du secret. **Duree** : edj ne conserve rien ; aucun numero ni e-mail dans les journaux, seulement les compteurs de debit (cache, une minute).
+- **Secret** : `openssl rand -hex 32`, pose a l'identique dans `.env.prod.local` d'edj et chez aqoj ; a renouveler en cas de fuite (les deux cotes d'un coup). La signature n'empeche pas le rejeu d'un appel identique dans les cinq minutes : il ne renvoie que la meme reponse « a jour ou non », le plafond de debit borne le reste.
 
 ## A faire, par priorite
 

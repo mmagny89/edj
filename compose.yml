@@ -42,6 +42,12 @@ services:
       # est vide, jamais une valeur a recopier. Jamais committe : c'est une
       # invitation, qui donne l'acces a quiconque la detient.
       MEMBERS_WHATSAPP_URL: ${MEMBERS_WHATSAPP_URL-}
+      # Secret partage avec aqoj (a quoi on joue) pour signer ses appels de
+      # verification d'adhesion. FACULTATIF, declare sans « :? » : vide, la
+      # fonction est desactivee (404) et rien d'autre ne change. Jamais
+      # committe (depot public) : generer avec « openssl rand -hex 32 » et le
+      # poser dans .env.prod.local, identique des deux cotes.
+      AQOJ_PARTAGE_SECRET: ${AQOJ_PARTAGE_SECRET-}
       # Le site se declare-t-il indexable par les moteurs de recherche ? 0 tant
       # que le domaine definitif n'est pas en service (domaine provisoire :
       # robots.txt interdit tout et chaque page est en noindex), 1 ensuite.
