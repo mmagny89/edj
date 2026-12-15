@@ -13,6 +13,12 @@ security:
         dev:
             pattern: ^/(_(profiler|wdt)|css|images|js)/
             security: false
+        # Appels d'aqoj de serveur a serveur : pas de session ni de CSRF, la
+        # signature HMAC de chaque requete tient lieu d'authentification
+        # (AqojAdhesionController).
+        aqoj:
+            pattern: ^/api/aqoj/
+            security: false
         main:
             lazy: true
             provider: app_user_provider

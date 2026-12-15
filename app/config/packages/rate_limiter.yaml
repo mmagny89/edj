@@ -71,6 +71,21 @@ framework:
             limit: 20
             interval: '1 hour'
 
+        # Verification d'adhesion pour aqoj (serveur a serveur). Une inscription
+        # = un appel, la revalidation d'un compte = un autre : trente par minute
+        # et par IP laissent de la marge a un seul serveur appelant, et refusent
+        # qui chercherait a deviner des numeros. Le plafond global (cent vingt par
+        # minute) ne se consomme qu'apres une signature valable : il borne un
+        # secret divulgue, sans qu'un inconnu puisse affamer aqoj.
+        aqoj_adhesion_ip:
+            policy: 'sliding_window'
+            limit: 30
+            interval: '1 minute'
+        aqoj_adhesion_global:
+            policy: 'sliding_window'
+            limit: 120
+            interval: '1 minute'
+
 # Les tests rechargent le formulaire des centaines de fois depuis la meme adresse
 # (127.0.0.1), et les compteurs survivent entre deux lancements : sans ce relevement
 # le plafond horaire est atteint apres quelques suites, et les pages du bulletin
@@ -102,3 +117,14 @@ when@test:
                 policy: 'sliding_window'
                 limit: 100000
                 interval: '1 hour'
+            # Le plafond par IP reste a sa vraie valeur : un test le sature avec
+            # une adresse qui lui est propre. Le global, partage par tous, est
+            # releve comme les autres.
+            aqoj_adhesion_ip:
+                policy: 'sliding_window'
+                limit: 30
+                interval: '1 minute'
+            aqoj_adhesion_global:
+                policy: 'sliding_window'
+                limit: 100000
+                interval: '1 minute'

@@ -545,6 +545,7 @@ redeployer. Le TTL bas de la veille rend le DNS reversible en quelques minutes.
 | `MAILER_FROM` | **oui** | Expediteur des courriels : adresse sur un domaine authentifie dans Brevo (phase 0.2) |
 | `MAILER_DSN` | non | Transport des courriels ; `null://null` n'envoie rien. Brevo : `smtp://LOGIN:CLE@smtp-relay.brevo.com:587` |
 | `MEMBERS_WHATSAPP_URL` | non | Lien du groupe WhatsApp, dans le courriel de confirmation |
+| `AQOJ_PARTAGE_SECRET` | non | Secret partage avec aqoj pour signer ses verifications d'adhesion (`openssl rand -hex 32`) ; vide : fonction desactivee (404) |
 | `SITE_INDEXABLE` | non | `0` (defaut) : invisible des moteurs ; `1` : ouvert |
 | `ANCIEN_DOMAINE` | non | Active la redirection 301 de l'ancien domaine |
 | `REDIRIGER_WWW` | non | `1` : redirige `www.<domaine>` vers `<domaine>` en 301 (DNS de `www` requis) |

@@ -1,4 +1,9 @@
 parameters:
+    # Secret partage avec aqoj pour signer ses appels de verification d'adhesion.
+    # Vide par defaut : la fonction est alors desactivee (404). La vraie valeur
+    # vient de l'environnement (compose.yml), jamais du depot.
+    env(AQOJ_PARTAGE_SECRET): ''
+
     # Adresse de contact de l'association : destinataire des notifications de
     # bulletin d'adhesion, et expediteur technique de ces messages.
     app.contact_email: 'enviedejouer89300@gmail.com'

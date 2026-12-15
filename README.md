@@ -222,6 +222,17 @@ d'adresse d'adherent ni de donnee reelle. Les regles de conservation,
 d'anonymisation et d'acces sont dans
 [docs/SECURITE-DONNEES.md](docs/SECURITE-DONNEES.md).
 
+## Verification d'adhesion pour aqoj
+
+Le site « A quoi on joue » peut demander, de serveur a serveur, si un numero
+d'adherent est a jour : `POST /api/aqoj/adhesion/verifier` (`{numero, email}`) et
+`POST /api/aqoj/adhesion/statut` (`{numero}`), reponse `{actif, jusqu_au}`. L'appel
+porte `X-Aqoj-Horodatage` (secondes, a 5 minutes pres) et `X-Aqoj-Signature`
+(HMAC-SHA256 de `horodatage + "\n" + corps`). Le secret est la variable
+`AQOJ_PARTAGE_SECRET`, sans valeur dans le depot (`.env.prod.local.dist`) ; absente,
+la fonction est desactivee (404). Plafond : 30 appels par minute et par IP. Details
+dans [docs/SECURITE-DONNEES.md](docs/SECURITE-DONNEES.md).
+
 ## Contribuer, signaler
 
 - [CONTRIBUTING.md](CONTRIBUTING.md) — branches, commits, ce que la CI verifie.
