@@ -15,6 +15,10 @@
 # Les portes du front (npm) se rejouent à part : `docker compose --profile frontend exec node …`.
 set -uo pipefail
 
+# Annonce au pont (vue privée de l'équipage) : sans effet si equipage-signal.sh est absent.
+SIGNAL="$(cd "$(dirname "$0")" && pwd)/equipage-signal.sh"
+signal() { if [ -x "$SIGNAL" ]; then "$SIGNAL" "$@"; fi; return 0; }
+
 cd "$(dirname "$0")/.." || exit 1
 projet=$(basename "$PWD")
 workflow=.github/workflows/qualite.yml
@@ -52,7 +56,8 @@ env_ci+=("DATABASE_URL=$url_ci")
 ci() { docker compose exec -T php env -i PATH="$chemin_conteneur" HOME=/tmp ${env_ci[@]+"${env_ci[@]}"} "$@"; }
 
 journal=$(mktemp)
-trap 'rm -f "$journal"' EXIT
+signal debut outil ci-local.sh
+trap 'rc=$?; rm -f "$journal"; if [ "$rc" -eq 0 ]; then signal fin outil ci-local.sh; else signal fin outil ci-local.sh echec; fi' EXIT
 echecs=0
 ignorees=0
 
@@ -65,9 +70,14 @@ porte() {
 		ignorees=$((ignorees + 1))
 		return
 	fi
+	local id
+	id="porte-$(printf '%s' "$nom" | sed -e 's/é/e/g' -e 's/è/e/g' -e 's/ê/e/g' -e 's/É/E/g' -e 's/à/a/g' -e 's/ô/o/g' -e 's/î/i/g' -e 's/ç/c/g' | LC_ALL=C tr -cs 'A-Za-z0-9' '-' | cut -c1-40 | sed 's/-*$//')"
+	signal debut test "$id"
 	if "$@" > "$journal" 2>&1; then
+		signal fin test "$id"
 		echo "  ok  $nom"
 	else
+		signal fin test "$id" echec
 		echo "  ÉCHEC  $nom"
 		tail -n 25 "$journal" | sed 's/^/        /'
 		echecs=$((echecs + 1))
@@ -82,6 +92,8 @@ porte "Audit des dépendances" '[ -f composer.lock ]' ci composer audit --abando
 porte "Style (PHP CS Fixer)" '[ -x vendor/bin/php-cs-fixer ] && ls .php-cs-fixer*.php > /dev/null 2>&1' ci vendor/bin/php-cs-fixer fix --dry-run --diff
 porte "Analyse statique (PHPStan)" '[ -x vendor/bin/phpstan ]' ci sh -c 'APP_DEBUG=1 php bin/console cache:warmup --env=dev && vendor/bin/phpstan analyse --no-progress'
 porte "Frontières du code (Deptrac)" '[ -x vendor/bin/deptrac ] && [ -f deptrac.yaml ]' ci vendor/bin/deptrac analyse --no-progress
+# Noyau seul (I2) : seulement un projet à modules (src/Module) ; APP_MODULES=0 décharge les modules.
+porte "Noyau seul, sans module (APP_MODULES=0)" '[ -f bin/console ] && [ -d src/Module ]' ci env APP_MODULES=0 php bin/console lint:container
 porte "Base de test créée et migrée" '[ -f bin/console ] && [ -d migrations ]' ci sh -c 'php bin/console doctrine:database:create --env=test --if-not-exists --no-interaction && php bin/console doctrine:migrations:migrate --env=test --no-interaction'
 # En parallèle quand le projet le prévoit (tests/parallel.sh et ParaTest), sinon en séquence ; la CI
 # GitHub reste séquentielle.
