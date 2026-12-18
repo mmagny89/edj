@@ -2,8 +2,17 @@
 # par .claude/scripts/setup-symfony.sh.
 name: edj-${ENV}
 
+# Plafond des journaux Docker (acces Caddy compris, avec adresses IP) : sans lui, le pilote
+# json-file les garde jusqu'a la recreation du conteneur (conventions, section reseau/journaux).
+x-journaux: &journaux
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
 services:
   php:
+    logging: *journaux
     container_name: edj-${ENV:?ENV manquant — suffixe d'environnement des conteneurs, reseaux et volumes}-php
     build:
       context: .
@@ -74,6 +83,7 @@ services:
   # de schema appartient au conteneur web, deux conteneurs qui migrent en
   # parallele au demarrage se marchent dessus.
   worker:
+    logging: *journaux
     container_name: edj-${ENV}-worker
     image: edj-php:${TARGET}
     restart: unless-stopped
@@ -117,6 +127,7 @@ services:
         condition: service_healthy
 
   database:
+    logging: *journaux
     container_name: edj-${ENV}-database
     image: postgres:${POSTGRES_VERSION}-alpine
     restart: unless-stopped
