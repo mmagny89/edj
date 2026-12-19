@@ -57,7 +57,7 @@ final class AqojAdhesionController extends AbstractController
     }
 
     /**
-     * @param list<string>                         $fields champs texte obligatoires du corps
+     * @param list<string>                             $fields champs texte obligatoires du corps
      * @param callable(array<string, string>): ?string $check  fin de saison, ou null si pas a jour
      */
     private function handle(Request $request, array $fields, callable $check): Response
