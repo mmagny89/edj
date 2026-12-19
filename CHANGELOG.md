@@ -8,6 +8,10 @@ GitHub, par `.github/workflows/release.yml`.
 
 ## [Non publie]
 
+### Ajoute
+
+- **Verification d'adhesion pour aqoj**, de serveur a serveur : deux appels signes (`/api/aqoj/adhesion/verifier` et `/statut`) qui repondent seulement « a jour » et la fin de la saison, avec une reponse negative unique et un plafond de 30 appels par minute et par IP. Desactivee tant que `AQOJ_PARTAGE_SECRET` n'est pas definie. Page « Donnees personnelles » et `docs/SECURITE-DONNEES.md` mises a jour.
+
 ### Securite
 
 - **PHP 8.5.13** et FrankenPHP 1.14.0 (le `.env` et les deux `.dist` d'environnement), pour que l'image de developpement, la CI et la production partent du meme correctif. Le deploiement construit l'image avec `build --pull`.
